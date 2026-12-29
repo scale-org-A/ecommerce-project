@@ -1,0 +1,37 @@
+<header class="public-header">
+  <a routerLink="/" class="header-brand">
+    <div class="header-brand-icon">C</div>
+    <span class="header-brand-name">CeyRosa</span>
+  </a>
+
+  <nav class="header-nav">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">Home</a>
+    <a routerLink="/products" routerLinkActive="active">Products</a>
+  </nav>
+
+  <div class="header-actions">
+    @if (isAuthenticated()) {
+      @if (isAdmin()) {
+        <a routerLink="/admin/dashboard" class="btn btn-secondary btn-sm">Admin</a>
+        <a routerLink="/admin/analytics" class="btn btn-secondary btn-sm">📊 Analytics</a>
+      }
+      @if (isCorporate()) {
+        <a routerLink="/corporate/dashboard" class="btn btn-secondary btn-sm">My Store</a>
+        <a routerLink="/corporate/analytics" class="btn btn-secondary btn-sm">📊 Analytics</a>
+        <a routerLink="/corporate/activity" class="btn btn-secondary btn-sm">📋 Activity Log</a>
+      }
+      @if (!isCorporate() && !isAdmin()) {
+        <a routerLink="/orders" class="btn btn-secondary btn-sm">My Orders</a>
+        <a routerLink="/activity" class="btn btn-secondary btn-sm">📋 Activity</a>
+        <a routerLink="/analytics" class="btn btn-secondary btn-sm">📊 Analytics</a>
+        <a routerLink="/cart" class="btn btn-secondary btn-sm">🛒 Basket</a>
+        <a routerLink="/ai-assistant" class="btn btn-secondary btn-sm">🤖 AI</a>
+      }
+      <a routerLink="/profile" class="btn btn-secondary btn-sm">Profile</a>
+      <button class="btn btn-danger btn-sm" (click)="logout()">Logout</button>
+    } @else {
+      <a routerLink="/auth/login" class="btn btn-secondary btn-sm">Login</a>
+      <a routerLink="/auth/register" class="btn btn-primary btn-sm">Sign Up</a>
+    }
+  </div>
+</header>

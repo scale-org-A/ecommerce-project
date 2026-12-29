@@ -1,0 +1,116 @@
+<div class="topbar">
+  <div class="topbar-left">
+    <h2>Returns</h2>
+    <p>Manage return requests</p>
+  </div>
+</div>
+
+<div class="page-body fade-in">
+
+  <!-- Approve Modal -->
+  @if (showApproveModal && selectedReturn) {
+    <div class="modal-overlay" (click)="showApproveModal = false">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="card-title">✅ Approve Return</div>
+          <button class="btn btn-icon btn-sm" (click)="showApproveModal = false">✕</button>
+        </div>
+        <p style="color:var(--text-secondary); margin-bottom:16px;">
+          Order {{ orderNo(selectedReturn) }} · {{ customerEmail(selectedReturn) }}
+        </p>
+        <div class="form-group">
+          <label class="form-label">Refund Amount ($)</label>
+          <input type="number" class="form-control" [(ngModel)]="refundAmount" min="0"/>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
+          <button class="btn btn-secondary" (click)="showApproveModal = false">Cancel</button>
+          <button class="btn btn-success" (click)="approveReturn()">Approve</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Reject Modal -->
+  @if (showRejectModal && selectedReturn) {
+    <div class="modal-overlay" (click)="showRejectModal = false">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="card-title">❌ Reject Return</div>
+          <button class="btn btn-icon btn-sm" (click)="showRejectModal = false">✕</button>
+        </div>
+        <p style="color:var(--text-secondary); margin-bottom:16px;">
+          Order {{ orderNo(selectedReturn) }} · {{ customerEmail(selectedReturn) }}
+        </p>
+        <div class="form-group">
+          <label class="form-label">Rejection Notes</label>
+          <textarea class="form-control" rows="3" [(ngModel)]="rejectNotes" placeholder="Reason for rejection..."></textarea>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
+          <button class="btn btn-secondary" (click)="showRejectModal = false">Cancel</button>
+          <button class="btn btn-danger" (click)="rejectReturn()" [disabled]="!rejectNotes.trim()">Reject</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <div class="toolbar" style="margin-bottom:16px;">
+    <select class="form-control" style="width:180px;" [(ngModel)]="selectedStatus">
+      <option value="">All Statuses</option>
+      <option value="PENDING">Pending</option>
+      <option value="APPROVED">Approved</option>
+      <option value="REJECTED">Rejected</option>
+      <option value="REFUNDED">Refunded</option>
+    </select>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-overlay"><span class="spinner"></span></div>
+  } @else {
+    <div class="card">
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Customer</th>
+              <th>Reason</th>
+              <th>Amount</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (ret of filteredReturns; track ret.id) {
+              <tr>
+                <td><span class="text-primary">{{ orderNo(ret) }}</span></td>
+                <td><span class="text-muted">{{ customerEmail(ret) }}</span></td>
+                <td>{{ ret.reason }}</td>
+                <td>{{ grandTotal(ret) }}</td>
+                <td><span class="text-muted">{{ ret.requestedAt | safeDate }}</span></td>
+                <td><span class="badge {{ statusBadgeClass(ret.status) }}">{{ ret.status }}</span></td>
+                <td>
+                  @if (ret.status === 'PENDING') {
+                    <div style="display:flex; gap:6px;">
+                      <button class="btn btn-success btn-sm" (click)="openApprove(ret)">✓ Approve</button>
+                      <button class="btn btn-danger btn-sm" (click)="openReject(ret)">✕ Reject</button>
+                    </div>
+                  } @else {
+                    <span style="color:var(--text-muted); font-size:12px;">—</span>
+                  }
+                </td>
+              </tr>
+            }
+            @empty {
+              <tr>
+                <td colspan="7" style="text-align:center; color:var(--text-muted); padding:32px;">
+                  No return requests found.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>

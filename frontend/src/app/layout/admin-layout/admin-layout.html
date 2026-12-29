@@ -1,0 +1,52 @@
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <a routerLink="/" class="sidebar-brand" style="text-decoration:none;">
+      <div class="sidebar-brand-icon">C</div>
+      <span class="sidebar-brand-name">CeyRosa</span>
+    </a>
+
+    <div class="sidebar-section-label">Management</div>
+    <nav class="sidebar-nav">
+      <a routerLink="/admin/dashboard" routerLinkActive="active" class="sidebar-link">
+        <span class="icon">📊</span> Dashboard
+      </a>
+      <a routerLink="/admin/audit-log" routerLinkActive="active" class="sidebar-link">
+  <span class="icon">📋</span> Audit Log
+</a>
+<a routerLink="/admin/analytics" routerLinkActive="active" class="sidebar-link">
+  <span class="icon">📊</span> Analytics
+</a>
+      <a routerLink="/admin/users" routerLinkActive="active" class="sidebar-link">
+        <span class="icon">👤</span> Users
+      </a>
+      <a routerLink="/admin/stores" routerLinkActive="active" class="sidebar-link">
+        <span class="icon">🏪</span> Stores
+      </a>
+      <a routerLink="/admin/categories" routerLinkActive="active" class="sidebar-link">
+        <span class="icon">🗂️</span> Categories
+      </a>
+    </nav>
+
+    <div class="sidebar-section-label">AI</div>
+<nav class="sidebar-nav">
+ <a routerLink="/admin/ai-assistant" routerLinkActive="active" class="sidebar-link">
+    <span class="icon">🤖</span> AI Assistant
+  </a>
+</nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar">A</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-email">{{ currentUser()?.email ?? 'Admin' }}</div>
+          <div class="sidebar-user-role">Admin</div>
+        </div>
+        <button class="sidebar-logout" (click)="logout()" title="Logout">✕</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <router-outlet />
+  </div>
+</div>

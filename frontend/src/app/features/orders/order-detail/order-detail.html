@@ -1,0 +1,125 @@
+<div style="padding: 32px; max-width: 800px;">
+  <a routerLink="/orders" class="btn btn-secondary btn-sm" style="margin-bottom:24px; display:inline-flex;">
+    ← Back to Orders
+  </a>
+
+  @if (loading()) {
+    <div class="card" style="text-align:center; padding:48px;">
+      <span class="spinner"></span>
+      <p style="color:var(--text-muted); margin-top:16px;">Loading order...</p>
+    </div>
+  } @else if (errorMessage() && !order()) {
+    <div class="alert alert-error" style="margin-bottom:16px;">{{ errorMessage() }}</div>
+    <div class="empty-state">
+      <div class="icon">❌</div>
+      <p>Order not found or cannot be displayed.</p>
+      <a routerLink="/orders" class="btn btn-primary">My Orders</a>
+    </div>
+  } @else if (order(); as o) {
+    @if (errorMessage()) {
+      <div class="alert alert-error" style="margin-bottom:16px;">{{ errorMessage() }}</div>
+    }
+
+    <div class="card" style="margin-bottom:16px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+        <div>
+          <div style="font-size:20px; font-weight:700; color:var(--text-primary);">
+            Order #{{ o.id }}
+          </div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">
+            {{ o.storeName }} · {{ formatDate(o.createdAt) }}
+          </div>
+        </div>
+        <span class="badge {{ statusBadgeClass(o.status) }}" style="font-size:13px; padding:6px 14px;">
+          {{ o.status }}
+        </span>
+      </div>
+
+      @if (o.status !== 'CANCELLED') {
+        <div style="margin-top:20px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+            <span style="font-size:12px; color:var(--text-muted);">Confirmed</span>
+            <span style="font-size:12px; color:var(--text-muted);">Shipped</span>
+            <span style="font-size:12px; color:var(--text-muted);">Delivered</span>
+          </div>
+          <div style="height:6px; background:var(--border); border-radius:6px; overflow:hidden;">
+            <div
+              style="height:100%; border-radius:6px; background:var(--accent); transition:width 0.3s ease;"
+              [style.width]="progressWidth(o.status)">
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-header">
+        <div class="card-title">📦 Order Items</div>
+      </div>
+      @if (o.items?.length) {
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>SKU</th>
+                <th>Qty</th>
+                <th>Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of o.items; track item.id) {
+                <tr>
+                  <td><span class="text-primary">{{ item.productName }}</span></td>
+                  <td><span class="text-muted">{{ item.productSku }}</span></td>
+                  <td>{{ item.quantity }}</td>
+                  <td><span class="text-primary">${{ item.totalPrice.toFixed(2) }}</span></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p style="color:var(--text-muted); font-size:13px; padding:12px;">No items found.</p>
+      }
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:16px;">💳 Payment Summary</div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; justify-content:space-between; font-size:13px;">
+          <span style="color:var(--text-muted);">Payment Method</span>
+          <span style="color:var(--text-primary);">{{ o.paymentMethod }}</span>
+        </div>
+        <div style="border-top:1px solid var(--border); padding-top:10px; display:flex; justify-content:space-between;">
+          <span style="font-weight:600; color:var(--text-primary);">Total</span>
+          <span style="font-size:18px; font-weight:700; color:var(--accent);">${{ o.grandTotal.toFixed(2) }}</span>
+        </div>
+      </div>
+
+      @if (o.status === 'DELIVERED') {
+        <div style="margin-top:16px; display:flex; gap:10px;">
+          <a routerLink="/returns" [queryParams]="{ orderId: o.id }" class="btn btn-secondary btn-sm">
+            ↩ Return Request
+          </a>
+        </div>
+      }
+
+      @if (o.status === 'PENDING') {
+        <div style="margin-top:16px;">
+          <button
+            type="button"
+            class="btn btn-danger btn-sm"
+            [disabled]="cancelLoading()"
+            (click)="cancelOrder()">
+            @if (cancelLoading()) {
+              <span class="spinner"></span>
+            } @else {
+              Cancel Order
+            }
+          </button>
+        </div>
+      }
+    </div>
+  }
+</div>

@@ -1,0 +1,88 @@
+<div class="topbar">
+  <div class="topbar-left">
+    <h2>Dashboard</h2>
+    <p>Here's what's happening with your store today</p>
+  </div>
+  <div class="topbar-right">
+  </div>
+</div>
+
+<div class="page-body fade-in">
+
+  <div class="stats-grid">
+    @for (stat of statCards; track stat.label) {
+      <div class="stat-card">
+        <div class="stat-icon {{ stat.color }}">{{ stat.icon }}</div>
+        <div class="stat-info">
+          <div class="stat-value">{{ stat.value }}</div>
+          <div class="stat-label">{{ stat.label }}</div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="content-grid ratio-2-1" style="margin-bottom:20px;">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">📈 Weekly Revenue</div>
+          <div class="card-subtitle">Revenue overview for this week</div>
+        </div>
+        <a routerLink="/corporate/analytics" class="btn btn-secondary btn-sm">Full Analytics →</a>
+      </div>
+      <div style="height:220px; position:relative;">
+        <canvas #revenueChart></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">🥧 Order Status</div>
+          <div class="card-subtitle">Status distribution</div>
+        </div>
+      </div>
+      <div style="height:220px; position:relative;">
+        <canvas #statusChart></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">🛒 Recent Orders</div>
+        <div class="card-subtitle">Latest orders from your store</div>
+      </div>
+      <a routerLink="/corporate/orders" class="btn btn-secondary btn-sm">View All</a>
+    </div>
+
+    @if (recentOrders.length === 0) {
+      <div style="text-align:center; padding:32px; color:var(--text-muted);">No orders yet.</div>
+    } @else {
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (order of recentOrders; track order.id) {
+              <tr>
+                <td><span class="text-primary">#{{ order.id }}</span></td>
+                <td><span class="text-muted">{{ order.userEmail }}</span></td>
+                <td><span class="text-primary">${{ order.grandTotal }}</span></td>
+                <td><span class="badge {{ statusBadgeClass(order.status) }}">{{ order.status }}</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+
+</div>

@@ -1,0 +1,44 @@
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">C</div>
+      <span class="auth-logo-name">CeyRosa</span>
+    </div>
+    <h1 class="auth-title">Welcome back</h1>
+    <p class="auth-subtitle">Sign in to your account</p>
+    @if (errorMessage()) {
+  <div class="alert alert-error">⚠ {{ errorMessage() }}</div>
+}
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-control" formControlName="email" placeholder="example@email.com"/>
+        @if (loginForm.get('email')?.invalid && loginForm.get('email')?.touched) {
+  @if (loginForm.get('email')?.errors?.['required']) {
+    <span class="form-error">Email is required.</span>
+  } @else if (loginForm.get('email')?.errors?.['email']) {
+    <span class="form-error">Please enter a valid email.</span>
+  }
+}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" class="form-control" formControlName="password" placeholder="••••••••"/>
+        @if (loginForm.get('password')?.invalid && loginForm.get('password')?.touched) {
+          <span class="form-error">Password is required.</span>
+        }
+      </div>
+      <button type="submit" class="auth-submit" [disabled]="loginForm.invalid || loading()">
+  @if (loading()) {
+    <span class="spinner"></span>
+  } @else {
+    Sign In
+  }
+</button>
+    </form>
+
+    <div class="auth-footer">
+      Don't have an account? <a routerLink="/auth/register">Sign Up</a>
+    </div>
+  </div>
+</div>

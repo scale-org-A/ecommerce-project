@@ -1,0 +1,81 @@
+<div style="padding: 32px; max-width: 900px;">
+  <div class="page-header">
+    <h1 class="page-title">My Profile</h1>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-overlay"><span class="spinner"></span></div>
+  } @else if (user()) {
+    <div class="content-grid ratio-2-1">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">👤 Personal Information</div>
+        </div>
+
+        @if (saveSuccess()) {
+          <div class="alert alert-success" style="margin-bottom:16px;">✅ Profile updated successfully!</div>
+        }
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+          <div class="form-group">
+            <label class="form-label">First Name</label>
+            <input type="text" class="form-control"
+              [value]="user()!.firstName ?? ''"
+              (input)="updateField('firstName', $any($event.target).value)"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name</label>
+            <input type="text" class="form-control"
+              [value]="user()!.lastName ?? ''"
+              (input)="updateField('lastName', $any($event.target).value)"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control" [value]="user()!.email" disabled/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone</label>
+            <input type="text" class="form-control"
+              [value]="user()!.phone ?? ''"
+              (input)="updateField('phone', $any($event.target).value)"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">City</label>
+            <input type="text" class="form-control"
+              [value]="user()!.city ?? ''"
+              (input)="updateField('city', $any($event.target).value)"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Country</label>
+            <input type="text" class="form-control"
+              [value]="user()!.country ?? ''"
+              (input)="updateField('country', $any($event.target).value)"/>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" style="margin-top:8px;" (click)="saveProfile()">
+          Save Changes
+        </button>
+        <button class="btn btn-danger" style="margin-top:8px;" (click)="deleteAccount()">
+  Delete Account
+</button>
+      </div>
+
+      <div class="card" style="height:fit-content;">
+        <div style="text-align:center; padding:16px 0;">
+          <div style="width:64px; height:64px; border-radius:50%; background:var(--accent-glow); border:2px solid var(--accent); display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:700; color:var(--accent); margin:0 auto 12px;">
+            {{ user()!.email.charAt(0).toUpperCase() }}
+          </div>
+          <div style="font-weight:700; color:var(--text-primary);">{{ user()!.firstName ?? '' }} {{ user()!.lastName ?? '' }}</div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">{{ user()!.email }}</div>
+          <span class="badge badge-info" style="margin-top:10px; display:inline-block;">{{ user()!.role }}</span>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="empty-state">
+      <div class="icon">👤</div>
+      <p>Please login to view your profile.</p>
+    </div>
+  }
+</div>

@@ -1,0 +1,133 @@
+<div style="padding: 32px;">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">📦 Shipment Tracking</h1>
+      <p class="page-subtitle">Track your orders in real-time</p>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-overlay"><span class="spinner"></span></div>
+  } @else if (error()) {
+    <div class="empty-state">
+      <div class="icon">⚠️</div>
+      <p>Could not load shipments.</p>
+      <button class="btn btn-primary" (click)="loadShipments()">Retry</button>
+    </div>
+  } @else if (shipments().length === 0) {
+    <div class="empty-state">
+      <div class="icon">📦</div>
+      <p>No shipments found.</p>
+    </div>
+  } @else {
+    <div class="content-grid ratio-2-1">
+
+      <!-- Shipment Listesi -->
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        @for (shipment of shipments(); track shipment.id) {
+          <div
+            class="card"
+            style="cursor:pointer; padding:20px;"
+            [class.selected-card]="selectedShipment()?.id === shipment.id"
+            (click)="selectShipment(shipment)">
+
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+              <div>
+                <div style="font-weight:600; color:var(--text-primary); font-size:14px;">
+                  Order #{{ shipment.order?.id ?? shipment.id }}
+                </div>
+                <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">
+                  {{ shipment.carrier ?? 'Standard Shipping' }}
+                  @if (shipment.trackingNumber) { · {{ shipment.trackingNumber }} }
+                </div>
+              </div>
+              <span class="badge {{ statusBadgeClass(shipment.status) }}">{{ shipment.status }}</span>
+            </div>
+
+            <div style="height:4px; background:var(--border); border-radius:4px; overflow:hidden; margin-bottom:8px;">
+              <div class="progress-bar-fill" [style.width]="getProgressWidth(shipment.status)"></div>
+            </div>
+
+            @if (shipment.shippedAt) {
+              <div style="font-size:11px; color:var(--text-muted);">
+                Shipped: {{ shipment.shippedAt | safeDate }}
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Seçili Shipment Detay -->
+      @if (selectedShipment()) {
+        <div class="card" style="height:fit-content;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🚚 Tracking Details</div>
+              <div class="card-subtitle">Order #{{ selectedShipment()!.order?.id }}</div>
+            </div>
+            <span class="badge {{ statusBadgeClass(selectedShipment()!.status) }}">
+              {{ selectedShipment()!.status }}
+            </span>
+          </div>
+
+          @if (selectedShipment()!.carrier) {
+            <div style="margin-bottom:16px;">
+              <div style="font-size:12px; color:var(--text-muted); margin-bottom:4px;">Carrier</div>
+              <div style="font-size:14px; color:var(--text-primary); font-weight:500;">
+                🚛 {{ selectedShipment()!.carrier }}
+              </div>
+            </div>
+          }
+
+          @if (selectedShipment()!.modeOfShipment) {
+            <div style="margin-bottom:16px;">
+              <div style="font-size:12px; color:var(--text-muted); margin-bottom:4px;">Mode</div>
+              <div style="font-size:14px; color:var(--text-primary);">
+                {{ selectedShipment()!.modeOfShipment }}
+              </div>
+            </div>
+          }
+
+          @if (selectedShipment()!.deliveredAt) {
+            <div style="margin-bottom:16px;">
+              <div style="font-size:12px; color:var(--text-muted); margin-bottom:4px;">Delivered</div>
+              <div style="font-size:14px; color:var(--green); font-weight:600;">
+                📅 {{ selectedShipment()!.deliveredAt | safeDate }}
+              </div>
+            </div>
+          }
+
+          <!-- Timeline -->
+          <div style="font-size:12px; color:var(--text-muted); margin-bottom:12px; text-transform:uppercase; letter-spacing:0.5px;">
+            Tracking History
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:0;">
+            @for (step of getSteps(selectedShipment()!); track step.label; let last = $last) {
+              <div style="display:flex; gap:12px;">
+                <div style="display:flex; flex-direction:column; align-items:center;">
+                  <div class="timeline-dot" [class.timeline-dot-done]="step.done">
+                    {{ step.done ? '✓' : '' }}
+                  </div>
+                  @if (!last) {
+                    <div class="timeline-line" [class.timeline-line-done]="step.done"></div>
+                  }
+                </div>
+                <div [style.padding-bottom]="last ? '0' : '16px'">
+                  <div class="step-done" [class.step-pending]="!step.done">{{ step.label }}</div>
+                  @if (step.date) {
+                    <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">
+                      {{ step.date | safeDate }}
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+
+        </div>
+      }
+
+    </div>
+  }
+</div>

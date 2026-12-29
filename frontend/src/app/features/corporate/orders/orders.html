@@ -1,0 +1,85 @@
+<div class="topbar">
+  <div class="topbar-left">
+    <h2>Orders</h2>
+    <p>Track all orders</p>
+  </div>
+</div>
+
+<div class="page-body fade-in">
+  <div class="toolbar">
+    <select class="form-control" style="width:200px;" [(ngModel)]="selectedStatus">
+      <option value="">All Statuses</option>
+      <option value="PENDING">Pending</option>
+      <option value="CONFIRMED">Confirmed</option>
+      <option value="SHIPPED">Shipped</option>
+      <option value="DELIVERED">Delivered</option>
+      <option value="CANCELLED">Cancelled</option>
+    </select>
+    <select class="form-control" style="width:200px;" [(ngModel)]="sortBy">
+      <option value="date-desc">Date (Newest first)</option>
+      <option value="date-asc">Date (Oldest first)</option>
+      <option value="id-desc">Order ID (High → Low)</option>
+      <option value="id-asc">Order ID (Low → High)</option>
+      <option value="amount-desc">Amount (High → Low)</option>
+      <option value="amount-asc">Amount (Low → High)</option>
+    </select>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-overlay"><span class="spinner"></span></div>
+  } @else {
+    <div class="card">
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="cursor:pointer;" (click)="sortBy = sortBy==='id-asc' ? 'id-desc' : 'id-asc'">
+                Order ID {{ sortBy==='id-asc' ? '↑' : sortBy==='id-desc' ? '↓' : '' }}
+              </th>
+              <th>Customer</th>
+              <th style="cursor:pointer;" (click)="sortBy = sortBy==='amount-asc' ? 'amount-desc' : 'amount-asc'">
+                Amount {{ sortBy==='amount-asc' ? '↑' : sortBy==='amount-desc' ? '↓' : '' }}
+              </th>
+              <th style="cursor:pointer;" (click)="sortBy = sortBy==='date-asc' ? 'date-desc' : 'date-asc'">
+                Date {{ sortBy==='date-asc' ? '↑' : sortBy==='date-desc' ? '↓' : '' }}
+              </th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (order of filteredOrders; track order.id) {
+              <tr>
+                <td><span class="text-primary">#{{ order.id }}</span></td>
+                <td><span class="text-muted">{{ order.userEmail }}</span></td>
+                <td><span class="text-primary">${{ order.grandTotal }}</span></td>
+                <td><span class="text-muted">{{ order.createdAt ? (order.createdAt[0] + '-' + (order.createdAt[1]|number:'2.0-0') + '-' + (order.createdAt[2]|number:'2.0-0')) : '' }}</span></td>
+                <td><span class="badge badge-info">{{ order.status }}</span></td>
+                <td>
+                  @if (getNextStatuses(order.status).length > 0) {
+                    <select class="form-control" style="width:140px; padding:4px 8px; font-size:12px;"
+                      (change)="updateStatus(order.id, $any($event.target).value)">
+                      <option value="">Update status</option>
+                      @for (status of getNextStatuses(order.status); track status) {
+                        <option [value]="status">{{ status }}</option>
+                      }
+                    </select>
+                  } @else {
+                    <span class="badge badge-success" style="font-size:11px;">Final</span>
+                  }
+                </td>
+              </tr>
+            }
+            @empty {
+              <tr>
+                <td colspan="6" style="text-align:center; color:var(--text-muted); padding:32px;">
+                  No orders found.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>

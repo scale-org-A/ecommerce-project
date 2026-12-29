@@ -1,0 +1,57 @@
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <a routerLink="/" class="sidebar-brand" style="text-decoration:none;">
+      <div class="sidebar-brand-icon">C</div>
+      <span class="sidebar-brand-name">CeyRosa</span>
+    </a>
+
+    <div class="sidebar-section-label">Main Menu</div>
+    <nav class="sidebar-nav">
+      <a routerLink="/corporate/activity" routerLinkActive="active" class="sidebar-link">
+  <span class="icon">📋</span> Activity Log
+</a>
+      <a routerLink="/corporate/dashboard" routerLinkActive="active" class="sidebar-link">
+        <span class="icon">📊</span> Dashboard
+      </a>
+      <a routerLink="/corporate/analytics" routerLinkActive="active" class="sidebar-link">
+        <span class="icon">📊</span> Analytics
+        </a>
+      <a routerLink="/corporate/products" routerLinkActive="active" class="sidebar-link">
+        <span class="icon">📦</span> Products
+      </a>
+      <a routerLink="/corporate/orders" routerLinkActive="active" class="sidebar-link">
+        <span class="icon">🛒</span> Orders
+      </a>
+      <a routerLink="/corporate/customers" routerLinkActive="active" class="sidebar-link">
+        <span class="icon">👥</span> Customers
+      </a>
+      <a routerLink="/corporate/returns" routerLinkActive="active" class="sidebar-link">
+        <span class="icon">↩️</span> Returns
+      </a>
+    </nav>
+
+<div class="sidebar-section-label">AI</div>
+<nav class="sidebar-nav">
+  <a routerLink="/corporate/ai-assistant" routerLinkActive="active" class="sidebar-link">
+    <span class="icon">🤖</span> AI Assistant
+  </a>
+</nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar">
+          {{ currentUser()?.email?.charAt(0)?.toUpperCase() ?? 'U' }}
+        </div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-email">{{ currentUser()?.email ?? 'User' }}</div>
+          <div class="sidebar-user-role">Corporate</div>
+        </div>
+        <button class="sidebar-logout" (click)="logout()" title="Logout">✕</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <router-outlet />
+  </div>
+</div>

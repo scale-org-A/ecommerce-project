@@ -1,0 +1,184 @@
+<div style="padding: 32px; max-width: 960px; margin: 0 auto;">
+
+  <div class="page-header">
+    <h1 class="page-title">Checkout</h1>
+  </div>
+
+  @if (cartLoading()) {
+    <div class="loading-overlay"><span class="spinner"></span></div>
+  } @else if (!cart()?.items?.length) {
+    <div class="empty-state">
+      <div class="icon">🛒</div>
+      <p>Your cart is empty.</p>
+      <a routerLink="/products" class="btn btn-primary">Browse Products</a>
+    </div>
+  } @else {
+
+    <!-- Progress Steps -->
+    <div style="display:flex; align-items:center; margin-bottom:32px;">
+      <div style="display:flex; align-items:center; flex:1;">
+        <div class="step-circle" [class.step-active]="step() >= 1">1</div>
+        <div style="margin-left:8px; font-size:13px;" [class.step-label-active]="step() >= 1">Address</div>
+        <div class="step-line" [class.step-line-active]="step() > 1"></div>
+      </div>
+      <div style="display:flex; align-items:center; flex:1;">
+        <div class="step-circle" [class.step-active]="step() >= 2">2</div>
+        <div style="margin-left:8px; font-size:13px;" [class.step-label-active]="step() >= 2">Payment</div>
+        <div class="step-line" [class.step-line-active]="step() > 2"></div>
+      </div>
+      <div style="display:flex; align-items:center;">
+        <div class="step-circle" [class.step-active]="step() >= 3">3</div>
+        <div style="margin-left:8px; font-size:13px;" [class.step-label-active]="step() >= 3">Review</div>
+      </div>
+    </div>
+
+    @if (checkoutError()) {
+      <div class="alert alert-error" style="margin-bottom:16px;">⚠ {{ checkoutError() }}</div>
+    }
+    @if (stripeError()) {
+      <div class="alert alert-error" style="margin-bottom:16px;">{{ stripeError() }}</div>
+    }
+
+    <div class="content-grid ratio-2-1">
+
+      <div>
+        <!-- Step 1: Address -->
+        @if (step() === 1) {
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">📍 Delivery Address</div>
+            </div>
+            <form [formGroup]="addressForm">
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                <div class="form-group">
+                  <label class="form-label">First Name</label>
+                  <input type="text" class="form-control" formControlName="firstName" placeholder="John"/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Last Name</label>
+                  <input type="text" class="form-control" formControlName="lastName" placeholder="Doe"/>
+                </div>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                <div class="form-group">
+                  <label class="form-label">Email</label>
+                  <input type="email" class="form-control" formControlName="email" placeholder="john@email.com"/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Phone</label>
+                  <input type="text" class="form-control" formControlName="phone" placeholder="+1 555 000 0000"/>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Address</label>
+                <input type="text" class="form-control" formControlName="address" placeholder="123 Main Street"/>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px;">
+                <div class="form-group">
+                  <label class="form-label">City</label>
+                  <input type="text" class="form-control" formControlName="city" placeholder="New York"/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Country</label>
+                  <input type="text" class="form-control" formControlName="country" placeholder="US"/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">ZIP Code</label>
+                  <input type="text" class="form-control" formControlName="zipCode" placeholder="10001"/>
+                </div>
+              </div>
+            </form>
+          </div>
+        }
+
+        <!-- Payment: keep Stripe Element in DOM on step 3 so Place Order can confirmCardPayment -->
+        @if (step() >= 2) {
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">💳 Payment</div>
+            </div>
+            <div style="margin-bottom:16px;">
+              <label class="form-label">Card Details</label>
+              <div #cardElement class="checkout-card-element-host"></div>
+              <div style="margin-top:8px; font-size:11px; color:var(--text-muted);">
+                🔒 Test card: 4242 4242 4242 4242 · Any future date · Any 3-digit CVV
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- Step 3: Review -->
+        @if (step() === 3) {
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">📋 Order Review</div>
+            </div>
+            <div style="margin-bottom:20px;">
+              <div style="font-size:12px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:10px;">Delivery Address</div>
+              <div style="color:var(--text-primary); font-size:13px; line-height:1.8;">
+                {{ addressForm.value.firstName }} {{ addressForm.value.lastName }}<br>
+                {{ addressForm.value.address }}<br>
+                {{ addressForm.value.city }}, {{ addressForm.value.country }} {{ addressForm.value.zipCode }}<br>
+                {{ addressForm.value.phone }}
+              </div>
+            </div>
+            <div>
+              <div style="font-size:12px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:10px;">Payment Method</div>
+              <div style="color:var(--text-primary); font-size:13px;">💳 {{ paymentLabel }}</div>
+            </div>
+          </div>
+        }
+
+        <!-- Navigation -->
+        <div style="display:flex; justify-content:space-between; margin-top:16px;">
+          @if (step() > 1) {
+            <button class="btn btn-secondary" (click)="prevStep()">← Back</button>
+          } @else {
+            <a routerLink="/cart" class="btn btn-secondary">← Back to Cart</a>
+          }
+          @if (step() < 3) {
+            <button class="btn btn-primary" (click)="nextStep()">Continue →</button>
+          } @else {
+            <button class="btn btn-primary" (click)="placeOrder()" [disabled]="loading()">
+              @if (loading()) {
+                <span class="spinner"></span>
+              } @else {
+                Place Order 🎉
+              }
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Order Summary -->
+      <div class="card" style="height:fit-content;">
+        <div class="card-title" style="margin-bottom:16px;">🛒 Order Summary</div>
+        @for (item of cartItems; track item.id) {
+          <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+            <span style="font-size:28px;">📦</span>
+            <div style="flex:1;">
+              <div style="font-size:13px; font-weight:500; color:var(--text-primary);">{{ item.productName }}</div>
+              <div style="font-size:12px; color:var(--text-muted);">Qty: {{ item.quantity }}</div>
+            </div>
+            <div style="font-size:13px; font-weight:600; color:var(--accent);">
+              ${{ item.totalPrice.toFixed(2) }}
+            </div>
+          </div>
+        }
+        <div style="border-top:1px solid var(--border); margin:16px 0;"></div>
+        <div style="display:flex; justify-content:space-between; font-size:13px; color:var(--text-secondary); margin-bottom:8px;">
+          <span>Subtotal</span><span>${{ total }}</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:13px; color:var(--text-secondary); margin-bottom:8px;">
+          <span>Shipping</span><span style="color:var(--green);">Free</span>
+        </div>
+        <div style="border-top:1px solid var(--border); margin:12px 0;"></div>
+        <div style="display:flex; justify-content:space-between; font-weight:700; color:var(--text-primary);">
+          <span>Total</span>
+          <span style="color:var(--accent); font-size:18px;">${{ total }}</span>
+        </div>
+      </div>
+
+    </div>
+  }
+</div>

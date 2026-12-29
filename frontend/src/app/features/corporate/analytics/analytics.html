@@ -1,0 +1,80 @@
+<div class="topbar">
+  <div class="topbar-left">
+    <h2>Analytics</h2>
+    <p>Deep insights into your store performance</p>
+  </div>
+  <div class="topbar-right">
+    <select class="form-control" style="width:140px;" [(ngModel)]="selectedRange" (ngModelChange)="onRangeChange()">
+      <option value="7d">Last 7 days</option>
+      <option value="30d">Last 30 days</option>
+      <option value="90d">Last 90 days</option>
+      <option value="1y">Last year</option>
+    </select>
+   <button class="btn btn-secondary btn-sm" (click)="exportReport()">Export Report</button>
+  </div>
+</div>
+
+<div class="page-body fade-in" id="analytics-content">
+
+  <div class="stats-grid">
+    @for (stat of statCards; track stat.label) {
+      <div class="stat-card">
+        <div class="stat-icon {{ stat.color }}">{{ stat.icon }}</div>
+        <div class="stat-info">
+          <div class="stat-value">{{ stat.value }}</div>
+          <div class="stat-label">{{ stat.label }}</div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-header">
+      <div>
+        <div class="card-title">📈 Revenue Trend</div>
+        <div class="card-subtitle">Monthly revenue overview</div>
+      </div>
+    </div>
+    <div style="height:260px; position:relative;">
+      <canvas #revenueChart></canvas>
+    </div>
+  </div>
+
+  <div class="content-grid ratio-2-1" style="margin-bottom:20px;">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">🏆 Top Products by Revenue</div>
+          <div class="card-subtitle">Best selling products</div>
+        </div>
+      </div>
+      <div style="height:220px; position:relative;">
+        <canvas #topProductsChart></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">🥧 Sales by Category</div>
+          <div class="card-subtitle">Category breakdown</div>
+        </div>
+      </div>
+      <div style="height:220px; position:relative;">
+        <canvas #categoryChart></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">⭐ Rating Distribution</div>
+        <div class="card-subtitle">Customer satisfaction overview</div>
+      </div>
+    </div>
+    <div style="height:200px; position:relative;">
+      <canvas #ratingChart></canvas>
+    </div>
+  </div>
+
+</div>

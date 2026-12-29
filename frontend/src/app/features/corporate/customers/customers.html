@@ -1,0 +1,53 @@
+<div class="topbar">
+  <div class="topbar-left">
+    <h2>Customers</h2>
+    <p>Customer list and behavior analysis</p>
+  </div>
+</div>
+
+<div class="page-body fade-in">
+  <div class="toolbar">
+    <div class="search-input-wrapper">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" placeholder="Search customers..." [(ngModel)]="searchTerm"/>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-overlay"><span class="spinner"></span></div>
+  } @else {
+    <div class="card">
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Total Orders</th>
+              <th>Total Spent</th>
+              <th>Last Order</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (customer of filteredCustomers; track customer.userId) {
+              <tr>
+                <td>{{ customer.firstName }} {{ customer.lastName }}</td>
+                <td><span class="text-muted">{{ customer.email }}</span></td>
+                <td>{{ customer.totalOrders }}</td>
+                <td><span class="text-primary">${{ customer.totalSpent }}</span></td>
+                <td><span class="text-muted">{{ customer.lastOrderDate | safeDate }}</span></td>
+              </tr>
+            }
+            @empty {
+              <tr>
+                <td colspan="5" style="text-align:center; color:var(--text-muted); padding:32px;">
+                  No customers found.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>

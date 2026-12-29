@@ -1,0 +1,91 @@
+<div class="topbar">
+  <div class="topbar-left">
+    <h2>Audit Log</h2>
+    <p>Platform activity and real-time events</p>
+  </div>
+</div>
+
+<div class="page-body fade-in">
+
+  <div class="content-grid ratio-2-1">
+
+    <!-- Sol: Audit Logs -->
+    <div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-header">
+          <div class="card-title">📋 Activity Logs</div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <select class="form-control" style="width:160px;" [(ngModel)]="selectedRole" (change)="loadLogs()">
+              <option value="">All Roles</option>
+              <option value="ADMIN">Admin</option>
+              <option value="CORPORATE">Corporate</option>
+              <option value="INDIVIDUAL">Individual</option>
+            </select>
+          </div>
+        </div>
+
+        @if (loading()) {
+          <div class="loading-overlay"><span class="spinner"></span></div>
+        } @else if (logs().length > 0) {
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>User</th>
+                  <th>Action</th>
+                  <th>Role</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (log of logs(); track log.id) {
+                  <tr>
+                    <td><span class="text-muted">{{ log.createdAt | safeDate }}</span></td>
+                    <td><span class="text-primary">{{ log.userEmail }}</span></td>
+                    <td>{{ log.action }}</td>
+                    <td><span class="badge badge-info">{{ log.role }}</span></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <div class="empty-state" style="padding:32px;">
+            <div class="icon">📋</div>
+            <p>No logs found.</p>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Sağ: Live Events -->
+    <div class="card" style="height:fit-content;">
+      <div class="card-header">
+        <div>
+          <div class="card-title">🔴 Live Activity</div>
+          <div class="card-subtitle">Real-time WebSocket events</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <div style="width:8px; height:8px; border-radius:50%; background:var(--green); animation: pulse 2s infinite;"></div>
+          <span style="font-size:11px; color:var(--green);">Live</span>
+        </div>
+      </div>
+
+      @if (liveEvents().length === 0) {
+        <div style="text-align:center; padding:24px; color:var(--text-muted); font-size:13px;">
+          Waiting for events...
+        </div>
+      } @else {
+        @for (event of liveEvents(); track $index) {
+          <div style="padding:10px 0; border-bottom:1px solid var(--border-light); font-size:12px;">
+            <div style="color:var(--text-primary);">{{ event.action ?? event }}</div>
+            @if (event.userEmail) {
+              <div style="color:var(--text-muted); margin-top:2px;">{{ event.userEmail }}</div>
+            }
+          </div>
+        }
+      }
+    </div>
+
+  </div>
+</div>

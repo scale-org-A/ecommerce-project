@@ -1,0 +1,63 @@
+<div style="padding: 32px;">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Products</h1>
+      <p class="page-subtitle">Browse our catalog</p>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-input-wrapper">
+      <span class="search-icon">🔍</span>
+      <input
+        class="search-input"
+        placeholder="Search products..."
+        [value]="searchTerm()"
+        (input)="setSearch($any($event.target).value)"
+      />
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      @for (cat of categories; track cat) {
+        <button
+          class="btn btn-sm"
+          [class.btn-primary]="selectedCategory() === cat || (cat === 'All' && !selectedCategory())"
+          [class.btn-secondary]="selectedCategory() !== cat && !(cat === 'All' && !selectedCategory())"
+          (click)="setCategory(cat)">
+          {{ cat }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-overlay">
+      <span class="spinner"></span>
+      <p style="margin-top:12px;">Loading products...</p>
+    </div>
+  } @else if (filteredProducts.length === 0) {
+    <div class="empty-state">
+      <div class="icon">🔍</div>
+      <p>No products found.</p>
+    </div>
+  } @else {
+    <div class="product-grid">
+      @for (product of filteredProducts; track product.id) {
+        <a [routerLink]="['/products', product.id]" class="product-card" style="text-decoration:none;">
+          <div class="product-card-image">{{ getCategoryEmoji(product.categoryName) }}</div>
+          <div class="product-card-body">
+            <div class="product-card-name">{{ product.name }}</div>
+            <div class="product-card-sku">{{ product.sku }} · {{ product.categoryName }}</div>
+            <div class="product-card-price">${{ product.unitPrice }}</div>
+            <div class="product-card-stock">
+              @if (product.stockQuantity > 0) {
+                {{ product.stockQuantity }} in stock
+              } @else {
+                <span style="color: var(--red);">Out of stock</span>
+              }
+            </div>
+          </div>
+        </a>
+      }
+    </div>
+  }
+</div>

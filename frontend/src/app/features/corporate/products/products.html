@@ -1,0 +1,166 @@
+<div class="topbar">
+  <div class="topbar-left">
+    <h2>Products</h2>
+    <p>Manage your product catalog</p>
+  </div>
+  <div class="topbar-right">
+    <button class="btn btn-primary btn-sm" (click)="openAddModal()">+ Add Product</button>
+  </div>
+</div>
+
+<div class="page-body fade-in">
+  <div class="toolbar">
+    <div class="search-input-wrapper">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" placeholder="Search products..." [(ngModel)]="searchTerm"/>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-overlay"><span class="spinner"></span></div>
+  } @else {
+    <div class="card">
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>SKU</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (product of filteredProducts; track product.id) {
+              <tr>
+                <td><span class="text-primary">{{ product.name }}</span></td>
+                <td><span class="text-muted">{{ product.sku }}</span></td>
+                <td>{{ product.categoryName }}</td>
+                <td><span class="text-primary">${{ product.unitPrice }}</span></td>
+                <td>{{ product.stockQuantity }}</td>
+                <td>
+                  <button class="btn btn-icon btn-sm" (click)="openEditModal(product)">✏️</button>
+                  <button class="btn btn-icon btn-sm" (click)="deleteProduct(product.id)" style="margin-left:4px;">🗑️</button>
+                </td>
+              </tr>
+            }
+            @empty {
+              <tr>
+                <td colspan="6" style="text-align:center; color:var(--text-muted); padding:32px;">
+                  No products found.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>
+
+<!-- Add Product Modal -->
+@if (showAddModal()) {
+  <div class="modal-overlay" (click)="showAddModal.set(false)">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Add Product</h3>
+        <button class="modal-close" (click)="showAddModal.set(false)">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Product Name *</label>
+          <input class="form-control" [(ngModel)]="newProduct.name" placeholder="Enter product name"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">SKU *</label>
+          <input class="form-control" [(ngModel)]="newProduct.sku" placeholder="Enter SKU"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea class="form-control" [(ngModel)]="newProduct.description" placeholder="Enter description" rows="3"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Price *</label>
+            <input class="form-control" type="number" [(ngModel)]="newProduct.unitPrice" placeholder="0.00"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Stock *</label>
+            <input class="form-control" type="number" [(ngModel)]="newProduct.stockQuantity" placeholder="0"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <select class="form-control" [(ngModel)]="newProduct.categoryId">
+            <option [ngValue]="null">Select category</option>
+           @for (cat of categories(); track $index) {
+              <option [ngValue]="cat.id">{{ cat.name }}</option>
+            }
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" (click)="showAddModal.set(false)">Cancel</button>
+        <button class="btn btn-primary" (click)="addProduct()" [disabled]="saving()">
+          @if (saving()) { <span class="spinner"></span> } @else { Add Product }
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Edit Product Modal -->
+@if (showEditModal()) {
+  <div class="modal-overlay" (click)="showEditModal.set(false)">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Edit Product</h3>
+        <button class="modal-close" (click)="showEditModal.set(false)">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Product Name *</label>
+          <input class="form-control" [(ngModel)]="editingProduct.name" placeholder="Enter product name"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">SKU *</label>
+          <input class="form-control" [(ngModel)]="editingProduct.sku" placeholder="Enter SKU"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea class="form-control" [(ngModel)]="editingProduct.description" placeholder="Enter description" rows="3"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Price *</label>
+            <input class="form-control" type="number" [(ngModel)]="editingProduct.unitPrice" placeholder="0.00"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Stock *</label>
+            <input class="form-control" type="number" [(ngModel)]="editingProduct.stockQuantity" placeholder="0"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <select class="form-control" [(ngModel)]="editingProduct.categoryId">
+            <option [ngValue]="null">Select category</option>
+            @for (cat of categories(); track cat.id) {
+              <option [ngValue]="cat.id">{{ cat.name }}</option>
+            }
+          </select>
+        </div>
+      </div>
+      @if (saveError()) {
+        <div class="alert alert-error" style="margin:0 0 12px 0;">⚠ {{ saveError() }}</div>
+      }
+      <div class="modal-footer">
+        <button class="btn btn-ghost" (click)="showEditModal.set(false)">Cancel</button>
+        <button class="btn btn-primary" (click)="saveEdit()" [disabled]="saving()">
+          @if (saving()) { <span class="spinner"></span> } @else { Save Changes }
+        </button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,63 @@
+<div class="auth-wrapper">
+  <div class="auth-card">
+
+    <div class="auth-logo">
+      <div class="auth-logo-icon">C</div>
+      <span class="auth-logo-name">CeyRosa</span>
+    </div>
+
+    <h1 class="auth-title">Create Account</h1>
+    <p class="auth-subtitle">Join CeyRosa today</p>
+
+    @if (errorMessage()) {
+      <div class="alert alert-error">⚠ {{ errorMessage() }}</div>
+    }
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <div class="form-group">
+          <label class="form-label">First Name</label>
+          <input type="text" class="form-control" formControlName="firstName" placeholder="John"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Name</label>
+          <input type="text" class="form-control" formControlName="lastName" placeholder="Doe"/>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-control" formControlName="email" placeholder="example@email.com"/>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" class="form-control" formControlName="password" placeholder="At least 6 characters"/>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Gender</label>
+        <select class="form-control" formControlName="gender">
+          <option value="">Prefer not to say</option>
+          <option value="MALE">Male</option>
+          <option value="FEMALE">Female</option>
+        </select>
+      </div>
+
+      <button type="submit" class="auth-submit" [disabled]="registerForm.invalid || loading()">
+        @if (loading()) {
+          <span class="spinner"></span>
+        } @else {
+          Create Account
+        }
+      </button>
+    </form>
+
+
+
+    <div class="auth-footer">
+      Already have an account? <a routerLink="/auth/login">Sign In</a>
+    </div>
+
+  </div>
+</div>

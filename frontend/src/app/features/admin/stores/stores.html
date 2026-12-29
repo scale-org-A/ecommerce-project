@@ -1,0 +1,49 @@
+<div class="topbar">
+  <div class="topbar-left">
+    <h2>Stores</h2>
+    <p>Manage platform stores</p>
+  </div>
+</div>
+
+<div class="page-body fade-in">
+  @if (loading()) {
+    <div class="loading-overlay"><span class="spinner"></span></div>
+  } @else {
+    <div class="card">
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Store</th>
+              <th>Owner</th>
+              <th>Status</th>
+              <th>Created</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (store of stores(); track store.id) {
+              <tr>
+                <td><span class="text-primary">{{ store.name }}</span></td>
+                <td><span class="text-muted">{{ store.ownerEmail }}</span></td>
+                <td><span class="badge badge-info">{{ store.status }}</span></td>
+                <td><span class="text-muted">{{ store.createdAt | safeDate }}</span></td>
+                <td style="display:flex; gap:6px;">
+                  <button class="btn btn-success btn-sm" (click)="updateStatus(store.id, 'ACTIVE')">Open</button>
+                  <button class="btn btn-danger btn-sm" (click)="updateStatus(store.id, 'CLOSED')">Close</button>
+                </td>
+              </tr>
+            }
+            @empty {
+              <tr>
+                <td colspan="5" style="text-align:center; color:var(--text-muted); padding:32px;">
+                  No stores found.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>
